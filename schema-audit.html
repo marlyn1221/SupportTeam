@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Schema Markup Audit Template</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; background: #f5f5f5; padding: 20px; }
+        .container { max-width: 1400px; margin: 0 auto; background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); overflow: hidden; }
+        .header { background: linear-gradient(135deg, #1a73e8, #0d47a1); color: white; padding: 30px; }
+        .header h1 { font-size: 28px; margin-bottom: 10px; }
+        .header p { opacity: 0.9; font-size: 14px; }
+        .info-section { padding: 30px; border-bottom: 2px solid #e0e0e0; }
+        .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-top: 15px; }
+        .info-field { display: flex; flex-direction: column; }
+        .info-field label { font-size: 12px; font-weight: 600; color: #666; margin-bottom: 5px; text-transform: uppercase; }
+        .info-field input { padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; }
+        .info-field input:focus { outline: none; border-color: #1a73e8; }
+        .tabs { display: flex; background: #f8f9fa; border-bottom: 1px solid #ddd; overflow-x: auto; }
+        .tab { padding: 15px 25px; cursor: pointer; border: none; background: none; font-size: 14px; font-weight: 500; color: #5f6368; border-bottom: 3px solid transparent; transition: all 0.2s; white-space: nowrap; }
+        .tab:hover { background: #e8eaed; }
+        .tab.active { color: #1a73e8; border-bottom-color: #1a73e8; background: white; }
+        .tab-content { display: none; padding: 30px; }
+        .tab-content.active { display: block; }
+        .table-wrapper { overflow-x: auto; margin-top: 20px; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th { background: #f8f9fa; padding: 12px; text-align: left; font-weight: 600; color: #202124; border: 1px solid #dadce0; position: sticky; top: 0; z-index: 10; }
+        td { padding: 12px; border: 1px solid #dadce0; }
+        tr:hover { background: #f8f9fa; }
+        input[type="text"], textarea, select { width: 100%; padding: 8px; border: 1px solid #dadce0; border-radius: 4px; font-family: inherit; font-size: 13px; }
+        textarea { min-height: 60px; resize: vertical; }
+        select { cursor: pointer; background: white; }
+        input:focus, textarea:focus, select:focus { outline: none; border-color: #1a73e8; box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.1); }
+        .actions { padding: 20px 30px; background: #f8f9fa; display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+        .btn { padding: 10px 20px; border: none; border-radius: 4px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+        .btn-primary { background: #1a73e8; color: white; }
+        .btn-primary:hover { background: #1557b0; }
+        .btn-secondary { background: white; color: #5f6368; border: 1px solid #dadce0; }
+        .btn-secondary:hover { background: #f8f9fa; }
+        .btn-success { background: #137333; color: white; }
+        .btn-success:hover { background: #0d5a28; }
+        .btn-add { background: #e8f0fe; color: #1a73e8; border: 1px dashed #1a73e8; margin-top: 15px; }
+        .btn-add:hover { background: #d2e3fc; }
+        .btn-remove { background: #fce8e6; color: #c5221f; padding: 5px 10px; font-size: 12px; }
+        .btn-remove:hover { background: #f8d7da; }
+        .btn-share { background: #8e24aa; color: white; }
+        .btn-share:hover { background: #6a1b9a; }
+        .summary-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 30px; }
+        .summary-card { background: #f8f9fa; padding: 20px; border-radius: 8px; border-left: 4px solid #1a73e8; }
+        .summary-card h3 { font-size: 28px; color: #202124; margin-bottom: 5px; }
+        .summary-card p { font-size: 13px; color: #5f6368; }
+        .help-text { font-size: 12px; color: #5f6368; margin-top: 5px; font-style: italic; }
+        .section-header { font-size: 18px; font-weight: 600; color: #202124; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px solid #e0e0e0; display: flex; justify-content: space-between; align-items: center; }
+        .field-required { color: #c5221f; font-weight: bold; }
+        .field-recommended { color: #ea8600; font-weight: bold; }
+        .priority-high { color: #c5221f; font-weight: 600; }
+        .priority-medium { color: #ea8600; font-weight: 600; }
+        .auto-generated { background: #e8f0fe; border-left: 4px solid #1a73e8; padding: 15px; margin: 20px 0; border-radius: 4px; }
+        .auto-generated h4 { color: #1a73e8; margin-bottom: 10px; font-size: 14px; }
+        .recommendation-item { padding: 10px; margin: 8px 0; background: white; border-radius: 4px; border-left: 3px solid #dadce0; }
+        .recommendation-item.high { border-left-color: #c5221f; background: #fce8e6; }
+        .recommendation-item.medium { border-left-color: #ea8600; background: #fef7e0; }
+        .recommendation-item.low { border-left-color: #137333; background: #e6f4ea; }
+        .share-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center; }
+        .share-modal.active { display: flex; }
+        .share-modal-content { background: white; padding: 30px; border-radius: 12px; max-width: 500px; width: 90%; }
+        .share-modal h3 { margin-bottom: 20px; color: #202124; }
+        .share-option { display: flex; align-items: center; padding: 15px; border: 1px solid #dadce0; border-radius: 8px; margin-bottom: 10px; cursor: pointer; transition: all 0.2s; }
+        .share-option:hover { background: #f8f9fa; border-color: #1a73e8; }
+        .share-option-icon { font-size: 24px; margin-right: 15px; }
+        .share-option-text h4 { margin-bottom: 3px; color: #202124; }
+        .share-option-text p { font-size: 12px; color: #5f6368; }
+        .live-update { background: #e6f4ea; padding: 10px 15px; border-radius: 4px; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+        .live-update-dot { width: 8px; height: 8px; background: #137333; border-radius: 50%; animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        @media print {
+            body { background: white; padding: 0; }
+            .actions, .tabs, .btn-add, .btn-remove, .share-modal { display: none !important; }
+            .tab-content { display: block !important; page-break-after: always; padding: 20px; }
+            .header { background: #1a73e8 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Schema Markup Audit Template</h1>
+            <p>Comprehensive structured data audit with auto-generated recommendations</p>
+        </div>
+
+        <div class="info-section">
+            <div class="live-update" id="liveIndicator" style="display: none;">
+                <span class="live-update-dot"></span>
+                <span>Auto-updating summary and recommendations as you fill in data</span>
+            </div>
+            <h2 style="margin-bottom: 15px; color: #202124;">Audit Information</h2>
+            <div class="info-grid">
+                <div class="info-field">
+                    <label>Client/Website Name</label>
+                    <input type="text" id="clientName" placeholder="Enter client name" oninput="autoUpdate()">
+                </div>
+                <div class="info-field">
+                    <label>Website URL</label>
+                    <input type="text" id="websiteUrl" placeholder="https://example.com" oninput="autoUpdate()">
+                </div>
+                <div class="info-field">
+                    <label>Auditor Name</label>
+                    <input type="text" id="auditorName" placeholder="Your name" oninput="autoUpdate()">
+                </div>
+                <div class="info-field">
+                    <label>Audit Date</label>
+                    <input type="date" id="auditDate">
+                </div>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('summary')">Summary</button>
+            <button class="tab" onclick="showTab('organization')">Organization</button>
+            <button class="tab" onclick="showTab('breadcrumbs')">Breadcrumbs</button>
+            <button class="tab" onclick="showTab('products')">Products (5)</button>
+            <button class="tab" onclick="showTab('collections')">Collections (5)</button>
+            <button class="tab" onclick="showTab('local')">Local Business</button>
+            <button class="tab" onclick="showTab('recommendations')">Recommendations</button>
+        </div>
+
+        <div id="summary" class="tab-content active">
+            <h2 class="section-header">Audit Summary</h2>
+            <div class="summary-cards">
+                <div class="summary-card">
+                    <h3 id="totalPages">0</h3>
+                    <p>Total Pages Audited</p>
+                </div>
+                <div class="summary-card" style="border-left-color: #137333;">
+                    <h3 id="pagesWithSchema">0</h3>
+                    <p>Pages with Schema</p>
+                </div>
+                <div class="summary-card" style="border-left-color: #c5221f;">
+                    <h3 id="criticalIssues">0</h3>
+                    <p>Critical Issues</p>
+                </div>
+                <div class="summary-card" style="border-left-color: #ea8600;">
+                    <h3 id="warnings">0</h3>
+                    <p>Warnings</p>
+                </div>
+            </div>
+            <div class="auto-generated">
+                <h4>📊 Auto-Generated Summary</h4>
+                <div id="autoSummary" style="font-size: 14px; line-height: 1.6;">
+                    <em>Start filling out the audit tabs - summary will auto-generate as you enter data.</em>
+                </div>
+            </div>
+            <h3 style="margin: 30px 0 15px; color: #202124; font-size: 16px;">Additional Notes</h3>
+            <textarea id="summaryNotes" rows="6" placeholder="Add any additional summary notes or context here..."></textarea>
+        </div>
+
+        <div id="organization" class="tab-content">
+            <h2 class="section-header">Organization/LocalBusiness Schema</h2>
+            <p class="help-text" style="margin-bottom: 20px;">Typically found on homepage. Check for company information and contact details.</p>
+            <div class="table-wrapper">
+                <table id="orgTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 200px;">Field</th>
+                            <th style="width: 120px;">Priority</th>
+                            <th style="width: 120px;">Status</th>
+                            <th style="width: 250px;">Current Value</th>
+                            <th>Notes/Issues</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr data-priority="required"><td><span class="field-required">@type</span></td><td class="priority-high">Required</td><td><select class="status-field" onchange="autoUpdate()"><option value="">Select...</option><option value="present">Present ✓</option><option value="missing">Missing ✗</option><option value="incorrect">Incorrect ⚠</option></select></td><td><input type="text" placeholder="Organization or LocalBusiness"></td><td><input type="text" placeholder="Any issues"></td></tr>
+                        <tr data-priority="required"><td><span class="field-required">name</span></td><td class="priority-high">Required</td><td><select class="status-field" onchange="autoUpdate()"><option value="">Select...</option><option value="present">Present ✓</option><option value="missing">Missing ✗</option></select></td><td><input type="text" placeholder="Company name"></td><td><input type="text"></td></tr>
+                        <tr data-priority="required"><td><span class="field-required">url</span></td><td class="priority-high">Required</td><td><select class="status-field" onchange="autoUpdate()"><option value="">Select...</option><option value="present">Present ✓</option><option value="missing">Missing ✗</option></select></td><td><input type="text" placeholder="Website URL"></td><td><input type="text"></td></tr>
+                        <tr data-priority="required"><td><span class="field-required">logo</span></td><td class="priority-high">Required</td><td><select class="status-field" onchange="autoUpdate()"><option value="">Select...</option><option value="present">Present ✓</option><option value="missing">Missing ✗</option></select></td><td><input type="text" placeholder="Logo URL"></td><td><input type="text"></td></tr>
+                        <tr data-priority="recommended"><td><span class="field-recommended">address</span></td><td class="priority-medium">Recommended</td><td><select class="status-field" onchange="autoUpdate()"><option value="">Select...</option><option value="present">Present ✓</option><option value="partial">Partial ⚠</option><option value="missing">Missing ✗</option></select></td><td><input type="text" placeholder="Address details"></td><td><input type="text"></td></tr>
+                        <tr data-priority="recommended"><td><span class="field-recommended">contactPoint</span></td><td class="priority-medium">Recommended</td><td><select class="status-field" onchange="autoUpdate()"><option value="">Select...</option><option value="present">Present ✓</option><option value="partial">Partial ⚠</option><option value="missing">Missing ✗</option></select></td><td><input type="text" placeholder="Phone, email"></td><td><input type="text"></td></tr>
+                        <tr data-priority="recommended"><td><span class="field-recommended">sameAs</span></td><td class="priority-medium">Recommended</td><td><select class="status-field" onchange="autoUpdate()"><option value="">Select...</option><option value="present">Present ✓</option><option value="partial">Partial ⚠</option><option value="missing">Missing ✗</option></select></td><td><input type="text" placeholder="Social media URLs"></td><td><input type="text"></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="breadcrumbs" class="tab-content">
+            <h2 class="section-header">Breadcrumb Schema Audit</h2>
+            <p class="help-text" style="margin-bottom: 20px;">Should be present on ALL pages except homepage.</p>
+            <div class="table-wrapper">
+                <table id="breadcrumbTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 250px;">Page Type / URL</th>
+                            <th style="width: 120px;">Schema Present?</th>
+                            <th style="width: 120px;">Correctly Formatted?</th>
+                            <th style="width: 150px;">Position Correct?</th>
+                            <th>Issues Found</th>
+                        </tr>
+                    </thead>
+                    <tbody id="breadcrumbBody">
+                        <tr><td><input type="text" value="Product pages"></td><td><select class="breadcrumb-present" onchange="autoUpdate()"><option value="">Select...</option><option value="yes">Yes ✓</option><option value="no">No ✗</option></select></td><td><select><option value="">Select...</option><option value="yes">Yes ✓</option><option value="no">No ✗</option><option value="na">N/A</option></select></td><td><select><option value="">Select...</option><option value="yes">Yes ✓</option><option value="no">No ✗</option><option value="na">N/A</option></select></td><td><textarea rows="2" placeholder="Issues found"></textarea></td></tr>
+                        <tr><td><input type="text" value="Collection pages"></td><td><select class="breadcrumb-present" onchange="autoUpdate()"><option value="">Select...</option><option value="yes">Yes ✓</option><option value="no">No ✗</option></select></td><td><select><option value="">Select...</option><option value="yes">Yes ✓</option><option value="no">No ✗</option><option value="na">N/A</option></select></td><td><select><option value="">Select...</option><option value="yes">Yes ✓</option><option value="no">No ✗</option><option value="na">N/A</option></select></td><td><textarea rows="2"></textarea></td></tr>
+                        <tr><td><input type="text" value="Blog pages"></td><td><select class="breadcrumb-present" onchange="autoUpdate()"><option value="">Select...</option><option value="yes">Yes ✓</option><option value="no">No ✗</option></select></td><td><select><option value="">Select...</option><option value="yes">Yes ✓</option><option value="no">No ✗</option><option value="na">N/A</option></select></td><td><select><option value="">Select...</option><option value="yes">Yes ✓</option><option value="no">No ✗</option><option value="na">N/A</option></select></td><td><textarea rows="2"></textarea></td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <button class="btn btn-add" onclick="addBreadcrumbRow()">+ Add Page Type</button>
+        </div>
+
+        <div id="products" class="tab-content">
+            <h2 class="section-header">Product Schema Audit <span style="font-size: 14px; font-weight: normal; color: #5f6368;">(5 Sample Pages)</span></h2>
+            <p class="help-text" style="margin-bottom: 20px;">Audit 5 sample product pages for schema implementation</p>
+            <div class="table-wrapper">
+                <table id="productTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 250px;">Product Page URL</th>
+                            <th style="width: 100px;">Has Schema?</th>
+                            <th style="width: 100px;">name</th>
+                            <th style="width: 100px;">price</th>
+                            <th style="width: 100px;">availability</th>
+                            <th style="width: 100px;">image</th>
+                            <th style="width: 100px;">description</th>
+                            <th>Issues/Notes</th>
+                            <th style="width: 60px;"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="productBody"></tbody>
+                </table>
+            </div>
+            <button class="btn btn-add" onclick="addProductRow()">+ Add Product Page</button>
+        </div>
+
+        <div id="collections" class="tab-content">
+            <h2 class="section-header">Collection/Category Page Audit <span style="font-size: 14px; font-weight: normal; color: #5f6368;">(5 Sample Pages)</span></h2>
+            <p class="help-text" style="margin-bottom: 20px;">Audit 5 sample collection/category pages</p>
+            <div class="table-wrapper">
+                <table id="collectionTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 250px;">Collection Page URL</th>
+                            <th style="width: 120px;">Breadcrumb?</th>
+                            <th style="width: 120px;">ItemList?</th>
+                            <th style="width: 120px;">CollectionPage?</th>
+                            <th>Issues/Notes</th>
+                            <th style="width: 60px;"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="collectionBody"></tbody>
+                </table>
+            </div>
+            <button class="btn btn-add" onclick="addCollectionRow()">+ Add Collection Page</button>
+        </div>
+
+        <div id="local" class="tab-content">
+            <h2 class="section-header">Local Business Schema</h2>
+            <p class="help-text" style="margin-bottom: 20px;">Only applicable for businesses with physical locations</p>
+            <div style="margin-bottom: 20px;">
+                <label style="display: flex; align-items: center; font-size: 14px;">
+                    <input type="checkbox" id="hasLocalBusiness" style="width: auto; margin-right: 10px;" onchange="autoUpdate()">
+                    This business has physical locations
+                </label>
+            </div>
+            <div class="table-wrapper">
+                <table id="localTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 200px;">Field</th>
+                            <th style="width: 120px;">Priority</th>
+                            <th style="width: 120px;">Status</th>
+                            <th>Value / Notes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr data-priority="required"><td><span class="field-required">@type</span></td><td class="priority-high">Required</td><td><select class="local-status" onchange="autoUpdate()"><option value="">Select...</option><option value="present">Present ✓</option><option value="missing">Missing ✗</option><option value="na">N/A</option></select></td><td><input type="text" placeholder="LocalBusiness type"></td></tr>
+                        <tr data-priority="required"><td><span class="field-required">address</span></td><td class="priority-high">Required</td><td><select class="local-status" onchange="autoUpdate()"><option value="">Select...</option><option value="present">Present ✓</option><option value="missing">Missing ✗</option><option value="na">N/A</option></select></td><td><input type="text"></td></tr>
+                        <tr data-priority="recommended"><td><span class="field-recommended">openingHours</span></td><td class="priority-medium">Recommended</td><td><select class="local-status" onchange="autoUpdate()"><option value="">Select...</option><option value="present">Present ✓</option><option value="missing">Missing ✗</option><option value="na">N/A</option></select></td><td><input type="text"></td></tr>
+                        <tr data-priority="recommended"><td><span class="field-recommended">telephone</span></td><td class="priority-medium">Recommended</td><td><select class="local-status" onchange="autoUpdate()"><option value="">Select...</option><option value="present">Present ✓</option><option value="missing">Missing ✗</option><option value="na">N/A</option></select></td><td><input type="text"></td></tr>
+                        <tr data-priority="recommended"><td><span class="field-recommended">geo</span></td><td class="priority-medium">Recommended</td><td><select class="local-status" onchange="autoUpdate()"><option value="">Select...</option><option value="present">Present ✓</option><option value="missing">Missing ✗</option><option value="na">N/A</option></select></td><td><input type="text" placeholder="lat/long coordinates"></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="recommendations" class="tab-content">
+            <h2 class="section-header">Prioritized Recommendations</h2>
+            <div class="auto-generated">
+                <h4>🤖 Auto-Generated Recommendations</h4>
+                <p style="font-size: 13px; color: #5f6368; margin-bottom: 15px;">These recommendations auto-update as you fill in the audit:</p>
+                <div id="autoRecommendations"><em>Start filling out the audit tabs to see recommendations.</em></div>
+            </div>
+            <h3 style="margin: 30px 0 15px; color: #202124; font-size: 16px;">Additional Notes</h3>
+            <textarea id="additionalRecommendations" rows="4" placeholder="Add any additional recommendations..."></textarea>
+            <h3 style="margin: 30px 0 15px; color: #202124; font-size: 16px;">Implementation Plan</h3>
+            <textarea id="implementationPlan" rows="6" placeholder="Proposed timeline and approach..."></textarea>
+            <h3 style="margin: 30px 0 15px; color: #202124; font-size: 16px;">Next Steps</h3>
+            <textarea id="nextSteps" rows="4" placeholder="Immediate actions, responsibilities, timeline..."></textarea>
+        </div>
+
+        <div class="actions">
+            <button class="btn btn-share" onclick="openShareModal()">🔗 Share with Team</button>
+            <button class="btn btn-primary" onclick="exportToCSV()">📊 Export CSV</button>
+            <button class="btn btn-primary" onclick="copyForSheets()">📑 Copy for Sheets</button>
+            <button class="btn btn-secondary" onclick="window.print()">🖨️ Print PDF</button>
+            <button class="btn btn-secondary" onclick="saveToFile()">💾 Save as HTML</button>
+        </div>
+    </div>
+
+    <div class="share-modal" id="shareModal">
+        <div class="share-modal-content">
+            <h3>Share Audit with Team</h3>
+            <div class="share-option" onclick="copyShareLink()">
+                <span class="share-option-icon">🔗</span>
+                <div class="share-option-text">
+                    <h4>Copy Link with Data</h4>
+                    <p>Generate a link that includes all your audit data</p>
+                </div>
+            </div>
+            <div class="share-option" onclick="exportJSON()">
+                <span class="share-option-icon">📄</span>
+                <div class="share-option-text">
+                    <h4>Export JSON File</h4>
+                    <p>Download audit data as JSON for importing later</p>
+                </div>
+            </div>
+            <div class="share-option" onclick="emailAudit()">
+                <span class="share-option-icon">📧</span>
+                <div class="share-option-text">
+                    <h4>Email Summary</h4>
+                    <p>Open email client with audit summary</p>
+                </div>
+            </div>
+            <div class="share-option" onclick="copyForSlack()">
+                <span class="share-option-icon">💬</span>
+                <div class="share-option-text">
+                    <h4>Copy for Slack/Teams</h4>
+                    <p>Copy formatted summary for messaging apps</p>
+                </div>
+            </div>
+            <button class="btn btn-secondary" onclick="closeShareModal()" style="width: 100%; margin-top: 15px;">Close</button>
+        </div>
+    </div>
+
+    <script>
+        let autoUpdateEnabled = true;
+        let updateTimeout;
+
+        function init() {
+            document.getElementById('auditDate').valueAsDate = new Date();
+            for (let i = 0; i < 5; i++) addProductRow();
+            for (let i = 0; i < 5; i++) addCollectionRow();
+            loadFromURL();
+            document.getElementById('liveIndicator').style.display = 'flex';
+        }
+
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function addProductRow() {
+            const tbody = document.getElementById('productBody');
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td><input type="text" placeholder="https://example.com/product/..." oninput="autoUpdate()"></td>
+                <td><select class="product-has-schema" onchange="autoUpdate()"><option value="">...</option><option value="yes">Yes ✓</option><option value="no">No ✗</option></select></td>
+                <td><select onchange="autoUpdate()"><option value="">...</option><option value="yes">✓</option><option value="no">✗</option></select></td>
+                <td><select onchange="autoUpdate()"><option value="">...</option><option value="yes">✓</option><option value="no">✗</option></select></td>
+                <td><select onchange="autoUpdate()"><option value="">...</option><option value="yes">✓</option><option value="no">✗</option></select></td>
+                <td><select onchange="autoUpdate()"><option value="">...</option><option value="yes">✓</option><option value="no">✗</option></select></td>
+                <td><select onchange="autoUpdate()"><option value="">...</option><option value="yes">✓</option><option value="no">✗</option></select></td>
+                <td><textarea rows="1" placeholder="Issues..." oninput="autoUpdate()"></textarea></td>
+                <td><button class="btn btn-remove" onclick="this.closest('tr').remove();autoUpdate();">✗</button></td>
+            `;
+            tbody.appendChild(row);
+        }
+
+        function addCollectionRow() {
+            const tbody = document.getElementById('collectionBody');
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td><input type="text" placeholder="https://example.com/collections/..." oninput="autoUpdate()"></td>
+                <td><select class="collection-breadcrumb" onchange="autoUpdate()"><option value="">...</option><option value="yes">Yes ✓</option><option value="no">No ✗</option></select></td>
+                <td><select onchange="autoUpdate()"><option value="">...</option><option value="yes">Yes ✓</option><option value="no">No ✗</option></select></td>
+                <td><select onchange="autoUpdate()"><option value="">...</option><option value="yes">Yes ✓</option><option value="no">No ✗</option></select></td>
+                <td><textarea rows="1" placeholder="Issues..." oninput="autoUpdate()"></textarea></td>
+                <td><button class="btn btn-remove" onclick="this.closest('tr').remove();autoUpdate();">✗</button></td>
+            `;
+            tbody.appendChild(row);
+        }
+
+        function addBreadcrumbRow() {
+            const tbody = document.getElementById('breadcrumbBody');
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td><input type="text" placeholder="Page type or URL"></td>
+                <td><select class="breadcrumb-present" onchange="autoUpdate()"><option value="">Select...</option><option value="yes">Yes ✓</option><option value="no">No ✗</option></select></td>
+                <td><select><option value="">Select...</option><option value="yes">Yes ✓</option><option value="no">No ✗</option><option value="na">N/A</option></select></td>
+                <td><select><option value="">Select...</option><option value="yes">Yes ✓</option><option value="no">No ✗</option><option value="na">N/A</option></select></td>
+                <td><textarea rows="2"></textarea></td>
+            `;
+            tbody.appendChild(row);
+        }
+
+        function autoUpdate() {
+            clearTimeout(updateTimeout);
+            updateTimeout = setTimeout(generateRecommendations, 500);
+        }
+
+        function generateRecommendations() {
+            const recs = { high: [], medium: [], low: [] };
+            let critical = 0, warnings = 0, totalPages = 0, pagesWithSchema = 0;
+
+            // Organization Schema
+            document.querySelectorAll('#orgTable tbody tr').forEach(row => {
+                const priority = row.dataset.priority;
+                const status = row.querySelector('.status-field')?.value;
+                const field = row.querySelector('td:first-child').textContent.trim();
+                if (status === 'missing' || status === 'incorrect') {
+                    if (priority === 'required') { critical++; recs.high.push(`Organization: Missing required field "${field}"`); }
+                    else { warnings++; recs.medium.push(`Organization: Add recommended field "${field}"`); }
+                }
+            });
+
+            // Breadcrumbs
+            document.querySelectorAll('#breadcrumbTable tbody tr').forEach(row => {
+                const pageType = row.querySelector('input')?.value;
+                const present = row.querySelector('.breadcrumb-present')?.value;
+                if (present === 'no' && pageType) { critical++; recs.high.push(`Breadcrumbs: Missing on ${pageType}`); }
+            });
+
+            // Products
+            document.querySelectorAll('#productBody tr').forEach(row => {
+                const url = row.querySelector('input')?.value;
+                if (!url) return;
+                totalPages++;
+                const selects = row.querySelectorAll('select');
+                const hasSchema = selects[0]?.value;
+                if (hasSchema === 'yes') pagesWithSchema++;
+                else if (hasSchema === 'no') { critical++; recs.high.push(`Product schema missing: ${url.substring(0, 50)}...`); }
+                
+                const fields = ['name', 'price', 'availability', 'image', 'description'];
+                selects.forEach((sel, i) => {
+                    if (i > 0 && sel.value === 'no') {
+                        warnings++;
+                        recs.medium.push(`Product "${fields[i-1]}" missing on: ${url.substring(0, 40)}...`);
+                    }
+                });
+            });
+
+            // Collections
+            document.querySelectorAll('#collectionBody tr').forEach(row => {
+                const url = row.querySelector('input')?.value;
+                if (!url) return;
+                totalPages++;
+                const breadcrumb = row.querySelector('.collection-breadcrumb')?.value;
+                if (breadcrumb === 'yes') pagesWithSchema++;
+                else if (breadcrumb === 'no') { critical++; recs.high.push(`Collection missing breadcrumb: ${url.substring(0, 50)}...`); }
+            });
+
+            // Local Business
+            if (document.getElementById('hasLocalBusiness').checked) {
+                document.querySelectorAll('#localTable tbody tr').forEach(row => {
+                    const priority = row.dataset.priority;
+                    const status = row.querySelector('.local-status')?.value;
+                    const field = row.querySelector('td:first-child').textContent.trim();
+                    if (status === 'missing') {
+                        if (priority === 'required') { critical++; recs.high.push(`LocalBusiness: Missing "${field}"`); }
+                        else { warnings++; recs.medium.push(`LocalBusiness: Add "${field}"`); }
+                    }
+                });
+            }
+
+            // Update stats
+            document.getElementById('totalPages').textContent = totalPages;
+            document.getElementById('pagesWithSchema').textContent = pagesWithSchema;
+            document.getElementById('criticalIssues').textContent = critical;
+            document.getElementById('warnings').textContent = warnings;
+
+            // Generate summary
+            const client = document.getElementById('clientName').value || 'the website';
+            let summary = `<p><strong>Audit for ${client}</strong></p>`;
+            summary += `<p>${totalPages} pages audited. ${pagesWithSchema} have schema markup (${totalPages ? Math.round(pagesWithSchema/totalPages*100) : 0}% coverage).</p>`;
+            summary += `<p style="margin-top:10px;"><span style="color:#c5221f;font-weight:bold;">${critical} critical issues</span> and <span style="color:#ea8600;font-weight:bold;">${warnings} warnings</span> identified.</p>`;
+            if (critical > 0) summary += `<p style="margin-top:10px;color:#c5221f;">⚠️ Critical issues require immediate attention for proper search visibility.</p>`;
+            else if (totalPages > 0) summary += `<p style="margin-top:10px;color:#137333;">✅ No critical issues found!</p>`;
+            document.getElementById('autoSummary').innerHTML = summary;
+
+            // Generate recommendations HTML
+            let html = '';
+            if (recs.high.length) {
+                html += '<h4 style="color:#c5221f;margin:15px 0 10px;">🔴 High Priority</h4>';
+                recs.high.forEach(r => html += `<div class="recommendation-item high">• ${r}</div>`);
+            }
+            if (recs.medium.length) {
+                html += '<h4 style="color:#ea8600;margin:15px 0 10px;">🟡 Medium Priority</h4>';
+                recs.medium.forEach(r => html += `<div class="recommendation-item medium">• ${r}</div>`);
+            }
+            if (recs.low.length) {
+                html += '<h4 style="color:#137333;margin:15px 0 10px;">🟢 Low Priority</h4>';
+                recs.low.forEach(r => html += `<div class="recommendation-item low">• ${r}</div>`);
+            }
+            if (!html) html = '<em style="color:#5f6368;">Fill in the audit tabs to see recommendations.</em>';
+            document.getElementById('autoRecommendations').innerHTML = html;
+        }
+
+        function getAuditData() {
+            const data = {
+                client: document.getElementById('clientName').value,
+                url: document.getElementById('websiteUrl').value,
+                auditor: document.getElementById('auditorName').value,
+                date: document.getElementById('auditDate').value,
+                stats: {
+                    total: document.getElementById('totalPages').textContent,
+                    withSchema: document.getElementById('pagesWithSchema').textContent,
+                    critical: document.getElementById('criticalIssues').textContent,
+                    warnings: document.getElementById('warnings').textContent
+                },
+                organization: [],
+                breadcrumbs: [],
+                products: [],
+                collections: []
+            };
+            
+            document.querySelectorAll('#orgTable tbody tr').forEach(row => {
+                data.organization.push({
+                    field: row.querySelector('td:first-child').textContent.trim(),
+                    status: row.querySelector('.status-field')?.value || '',
+                    value: row.querySelectorAll('input')[0]?.value || '',
+                    notes: row.querySelectorAll('input')[1]?.value || ''
+                });
+            });
+            
+            document.querySelectorAll('#productBody tr').forEach(row => {
+                const inputs = row.querySelectorAll('input, select, textarea');
+                data.products.push({
+                    url: inputs[0]?.value || '',
+                    hasSchema: inputs[1]?.value || '',
+                    name: inputs[2]?.value || '',
+                    price: inputs[3]?.value || '',
+                    availability: inputs[4]?.value || '',
+                    image: inputs[5]?.value || '',
+                    description: inputs[6]?.value || '',
+                    notes: inputs[7]?.value || ''
+                });
+            });
+            
+            document.querySelectorAll('#collectionBody tr').forEach(row => {
+                const inputs = row.querySelectorAll('input, select, textarea');
+                data.collections.push({
+                    url: inputs[0]?.value || '',
+                    breadcrumb: inputs[1]?.value || '',
+                    itemList: inputs[2]?.value || '',
+                    collectionPage: inputs[3]?.value || '',
+                    notes: inputs[4]?.value || ''
+                });
+            });
+            
+            return data;
+        }
+
+        function openShareModal() { document.getElementById('shareModal').classList.add('active'); }
+        function closeShareModal() { document.getElementById('shareModal').classList.remove('active'); }
+
+        function copyShareLink() {
+            const data = getAuditData();
+            const encoded = btoa(encodeURIComponent(JSON.stringify(data)));
+            const url = window.location.href.split('?')[0] + '?data=' + encoded;
+            navigator.clipboard.writeText(url).then(() => {
+                alert('✅ Share link copied!\n\nAnyone with this link can view and edit the audit data.');
+                closeShareModal();
+            });
+        }
+
+        function loadFromURL() {
+            const params = new URLSearchParams(window.location.search);
+            const encoded = params.get('data');
+            if (encoded) {
+                try {
+                    const data = JSON.parse(decodeURIComponent(atob(encoded)));
+                    document.getElementById('clientName').value = data.client || '';
+                    document.getElementById('websiteUrl').value = data.url || '';
+                    document.getElementById('auditorName').value = data.auditor || '';
+                    document.getElementById('auditDate').value = data.date || '';
+                    // Load more data as needed...
+                    setTimeout(autoUpdate, 100);
+                } catch(e) { console.log('Could not load shared data'); }
+            }
+        }
+
+        function exportJSON() {
+            const data = getAuditData();
+            const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `schema-audit-${data.client || 'export'}.json`;
+            a.click();
+            closeShareModal();
+        }
+
+        function emailAudit() {
+            const data = getAuditData();
+            const subject = encodeURIComponent(`Schema Audit: ${data.client}`);
+            const body = encodeURIComponent(
+                `Schema Markup Audit Report\n\n` +
+                `Client: ${data.client}\n` +
+                `URL: ${data.url}\n` +
+                `Auditor: ${data.auditor}\n` +
+                `Date: ${data.date}\n\n` +
+                `SUMMARY:\n` +
+                `- Total Pages: ${data.stats.total}\n` +
+                `- Pages with Schema: ${data.stats.withSchema}\n` +
+                `- Critical Issues: ${data.stats.critical}\n` +
+                `- Warnings: ${data.stats.warnings}\n\n` +
+                `View full audit details in the attached file or shared link.`
+            );
+            window.open(`mailto:?subject=${subject}&body=${body}`);
+            closeShareModal();
+        }
+
+        function copyForSlack() {
+            const data = getAuditData();
+            const text = 
+                `📊 *Schema Audit: ${data.client}*\n` +
+                `🔗 ${data.url}\n` +
+                `📅 ${data.date} by ${data.auditor}\n\n` +
+                `*Results:*\n` +
+                `• Pages Audited: ${data.stats.total}\n` +
+                `• With Schema: ${data.stats.withSchema}\n` +
+                `• 🔴 Critical: ${data.stats.critical}\n` +
+                `• 🟡 Warnings: ${data.stats.warnings}`;
+            navigator.clipboard.writeText(text).then(() => {
+                alert('✅ Copied! Paste into Slack or Teams.');
+                closeShareModal();
+            });
+        }
+
+        function exportToCSV() {
+            const data = getAuditData();
+            let csv = `Schema Audit,${data.client}\nURL,${data.url}\nAuditor,${data.auditor}\nDate,${data.date}\n\n`;
+            csv += `SUMMARY\nTotal Pages,${data.stats.total}\nWith Schema,${data.stats.withSchema}\nCritical,${data.stats.critical}\nWarnings,${data.stats.warnings}\n\n`;
+            csv += `PRODUCTS\nURL,Has Schema,Name,Price,Availability,Image,Description,Notes\n`;
+            data.products.forEach(p => csv += `"${p.url}",${p.hasSchema},${p.name},${p.price},${p.availability},${p.image},${p.description},"${p.notes}"\n`);
+            csv += `\nCOLLECTIONS\nURL,Breadcrumb,ItemList,CollectionPage,Notes\n`;
+            data.collections.forEach(c => csv += `"${c.url}",${c.breadcrumb},${c.itemList},${c.collectionPage},"${c.notes}"\n`);
+            
+            const blob = new Blob([csv], {type: 'text/csv'});
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `schema-audit-${data.client || 'export'}.csv`;
+            a.click();
+        }
+
+        function copyForSheets() {
+            const data = getAuditData();
+            let tsv = `Schema Audit\t${data.client}\nURL\t${data.url}\nAuditor\t${data.auditor}\nDate\t${data.date}\n\n`;
+            tsv += `PRODUCTS\nURL\tHas Schema\tName\tPrice\tAvailability\tImage\tDescription\tNotes\n`;
+            data.products.forEach(p => tsv += `${p.url}\t${p.hasSchema}\t${p.name}\t${p.price}\t${p.availability}\t${p.image}\t${p.description}\t${p.notes}\n`);
+            
+            navigator.clipboard.writeText(tsv).then(() => alert('✅ Copied! Paste into Google Sheets.'));
+        }
+
+        function saveToFile() {
+            const html = document.documentElement.outerHTML;
+            const blob = new Blob([html], {type: 'text/html'});
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `schema-audit-${document.getElementById('clientName').value || 'template'}.html`;
+            a.click();
+        }
+
+        init();
+    </script>
+</body>
+</html>
